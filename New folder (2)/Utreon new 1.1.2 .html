@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>Utreon</title>
+<link rel="icon" href="https://png.pngtree.com/png-vector/20221125/ourmid/pngtree-vector-arabic-logo-template-icon-ancient-identity-vector-png-image_41161432.jpg" type="image/png">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+     @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+  :root {
+      --bg-color: #2E4B47;
+      --text-color: #eee;
+      --header-bg: #254441;
+      --input-bg: #6C7A6E;
+      --input-bg-focus: #424242;
+      --video-bg: #37524D;
+      --play-icon-color: #b37338cc;
+      --shadow-color: #37524e85(255, 0, 0, 0.5);
+      --shadow-hover: #2e4b47(255, 0, 0, 0.9);
+      --link-color: #ff4a4a;
+      --morning-coffee: #8B4513; /* لون القهوة الصباحية */
+      --evening-olive: #556B2F; /* اللون الزيتي المسائي */
+      --short-video-bg: #2a2a2a;
+  }
+  body {
+    margin: 0; font-family: 'Cairo', sans-serif;
+    background: var(--bg-color);
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    transition: background 0.5s ease, color 0.5s ease;
+  }
+  body.light {
+    --bg-color: #DADAD9;
+    --text-color: #222;
+    --header-bg: #EDE6E3;
+    --input-bg: #e1e1e1;
+    --input-bg-focus: #ccc;
+    --video-bg: #fff;
+    --shadow-color: rgba(117, 114, 114, 0.3);
+    --shadow-hover: rgba(78, 73, 73, 0.6);
+    --link-color: #cc0000;
+    --short-video-bg: #f0f0f0;
+  }
+
+  #loader {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    color: var(--play-icon-color);
+    z-index: 9999;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    user-select: none;
+    transition: background 0.5s ease, color 0.5s ease;
+  }
+  .spinner {
+    border: 6px solid #444;
+    border-top: 6px solid var(--play-icon-color);
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+  }
+  @keyframes spin {
+    0% {transform: rotate(0deg);}
+    100% {transform: rotate(360deg);}
+  }
+
+  #loader.grid-mode {
+    background-color: var(--bg-color);
+    position: relative;
+  }
+  #loader.grid-mode .grid-placeholder {
+    position: absolute;
+    top: 60%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 12px;
+    width: 80vw;
+    max-width: 800px;
+    height: 120px;
+  }
+  .grid-placeholder div {
+    background: rgba(255, 0, 0, 0.3);
+    border-radius: 6px;
+    animation: pulse 1.5s infinite ease-in-out;
+  }
+  @keyframes pulse {
+    0%, 100% {opacity: 0.6;}
+    50% {opacity: 1;}
+  }
+
+  header {
+    background: var(--header-bg);
+    padding: 10px 20px;
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 1000;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.7);
+  }
+  header h1 {
+    font-size: 28px;
+    color: var(--play-icon-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+    font-weight: 700;
+    cursor: default;
+  }
+  header h1::before {
+    content: "▶";
+    font-size: 32px;
+    color: var(--play-icon-color);
+    text-shadow: 0 0 6px var(--play-icon-color);
+  }
+  #searchAndBack {
+    flex-grow: 1;
+    display: flex;
+    gap: 12px;
+    max-width: 600px;
+  }
+  #backBtn {
+    display: none;
+    background: transparent;
+    border: 2px solid var(--play-icon-color);
+    border-radius: 20px;
+    color: var(--play-icon-color);
+    padding: 6px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  #backBtn.visible {
+    display: inline-block;
+  }
+  #searchBox {
+    flex-grow: 1;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 16px;
+    border: none;
+    background: var(--input-bg);
+    color: var(--text-color);
+    outline: none;
+    box-shadow: inset 2px 2px 6px #0007;
+    transition: background-color 0.3s ease;
+  }
+  #searchBox:focus {
+    background: var(--input-bg-focus);
+    box-shadow: 0 0 12px var(--play-icon-color);
+  }
+  nav.categories {
+    background: var(--header-bg);
+    padding: 8px 15px;
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  nav.categories button {
+    background: transparent;
+    border: none;
+    color: var(--play-icon-color);
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 8px 18px;
+    border-radius: 25px;
+    user-select: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  nav.categories button.active,
+  nav.categories button:hover {
+    background-color: var(--play-icon-color);
+    color: var(--bg-color);
+  }
+  main {
+    flex-grow: 1;
+  }
+  
+  /* قسم الفيديوهات القصيرة */
+  .shorts-section {
+    margin: 20px 0;
+    padding: 0 20px;
+  }
+  .shorts-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+  .shorts-header h2 {
+    font-size: 22px;
+    color: var(--morning-coffee);
+    margin: 0 10px 0 0;
+  }
+  .shorts-header::before {
+    content: "⏱️";
+    font-size: 24px;
+  }
+  .shorts-container {
+    display: flex;
+    overflow-x: auto;
+    gap: 15px;
+    padding: 10px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--morning-coffee) var(--short-video-bg);
+  }
+  .shorts-container::-webkit-scrollbar {
+    height: 8px;
+  }
+  .shorts-container::-webkit-scrollbar-track {
+    background: var(--short-video-bg);
+    border-radius: 10px;
+  }
+  .shorts-container::-webkit-scrollbar-thumb {
+    background: var(--morning-coffee);
+    border-radius: 10px;
+  }
+  .short-video {
+    flex: 0 0 auto;
+    width: 150px;
+    background: var(--short-video-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  }
+  .short-video:hover {
+    transform: scale(1.05);
+  }
+  .short-thumbnail {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+  .short-title {
+    padding: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+
+    -webkit-box-orient: vertical;
+    color: var(--text-color);
+  }
+  
+  #videos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(320px,1fr));
+    gap: 20px;
+    padding: 20px;
+  }
+  .video {
+    background: var(--video-bg);
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px var(--shadow-color);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+  }
+  .video:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px var(--shadow-hover);
+    z-index: 10;
+  }
+  .thumbnail {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    filter: brightness(0.9);
+    transition: filter 0.3s ease;
+    border-radius: 10px 10px 0 0;
+  }
+  .video:hover .thumbnail {
+    filter: brightness(1);
+  }
+  .play-icon {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 54px;
+    color: var(--play-icon-color);
+    text-shadow: 0 0 12px var(--play-icon-color);
+    pointer-events: none;
+  }
+  .video h4 {
+    margin: 8px 12px 2px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text-color);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+   
+  }
+  .channel-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 12px 10px;
+    cursor: pointer;
+  }
+  .channel-info img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .channel-info span {
+    color: #bbb;
+    font-size: 14px;
+  }
+  .video-meta {
+    font-size: 13px;
+    color: #999;
+    margin: 0 12px 12px;
+  }
+  iframe.video-frame {
+    width: 100%;
+    height: 180px;
+    border: none;
+    border-radius: 10px 10px 0 0;
+    display: none;
+  }
+
+  #channelPage {
+    display: none;
+    flex-direction: column;
+    padding: 20px;
+    background: var(--bg-color);
+  }
+  #channelPage header {
+    border-bottom: 1px solid #555;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+  }
+  #channelPage header h2 {
+    margin: 0;
+    color: var(--play-icon-color);
+  }
+  #channelVideos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(320px,1fr));
+    gap: 20px;
+  }
+  #backBtnChannel {
+    background: transparent;
+    border: 2px solid var(--play-icon-color);
+    border-radius: 20px;
+    color: var(--play-icon-color);
+    padding: 6px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+    max-width: 160px;
+  }
+  #backBtnChannel:hover {
+    background: var(--play-icon-color);
+    color: var(--bg-color);
+  }
+  
+  #toggleThemeBtn {
+    background: transparent;
+    border: 2px solid var(--play-icon-color);
+    border-radius: 25px;
+    color: var(--play-icon-color);
+    cursor: pointer;
+    font-weight: 600;
+    padding: 6px 15px;
+    font-size: 16px;
+    user-select: none;
+    white-space: nowrap;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  #toggleThemeBtn:hover {
+    background-color: var(--play-icon-color);
+    color: var(--bg-color);
+  }
+
+  /* زر تحميل المزيد */
+  #loadMore {
+    display: block;
+    margin: 20px auto;
+    padding: 10px 20px;
+    background: var(--morning-coffee);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  #loadMore:hover {
+    background: var(--evening-olive);
+  }
+
+  @media (max-width: 600px){
+    #videos, #channelVideos {
+      grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
+    }
+    .thumbnail, iframe.video-frame {
+      height: 140px;
+    }
+    .short-video {
+      width: 130px;
+    }
+    .short-thumbnail {
+      height: 180px;
+    }
+  }
+</style>
+<body>
+
+
+<header>
+  <h1>Utreon</h1>
+  <div id="searchAndBack">
+    <button id="backBtn" aria-label="العودة للرئيسية">رجوع</button>
+    <input type="text" id="searchBox" placeholder="ابحث..." aria-label="بحث فيديوهات" />
+  </div>
+  <button id="toggleThemeBtn" aria-pressed="false" aria-label="تبديل الوضع الليلي والنهاري">وضع نهاري</button>
+</header>
+
+<nav class="categories" aria-label="أقسام الفيديو">
+  <button data-category="mostViewed">الأكثر مشاهدة</button>
+  <button data-category="mostLiked">الأكثر تفاعلاً</button>
+  <button data-category="shorts">فيديوهات قصيرة</button>
+</nav>
+
+<main>
+  <!-- قسم الفيديوهات القصيرة -->
+  <section class="shorts-section" id="shortsSection">
+    <div class="shorts-header">
+      <h2>ستتوفر ميزه الفيديوهات القصيره قريبا...</h2>
+    </div>
+    <div class="shorts-container" id="shortsContainer"></div>
+  </section>
+
+  <div id="videos" role="list"></div>
+  <button id="loadMore" style="display:none;">المزيد</button>
+
+  <section id="channelPage" aria-label="صفحة القناة">
+    <header>
+      <button id="backBtnChannel" aria-label="الرجوع إلى الفيديوهات">الرجوع إلى الفيديوهات</button>
+      <h2 id="channelTitle"></h2>
+    </header>
+    <div id="channelVideos" role="list"></div>
+  </section>
+</main>
+
+<script>
+  const API_KEY = "AIzaSyDYk-rKEe2SglH0mbLP2SVJGxvMnKdv3k4";
+
+  const loader = document.getElementById("loader");
+  const loaderMessage = document.getElementById("loaderMessage");
+  const videosDiv = document.getElementById("videos");
+  const searchBox = document.getElementById("searchBox");
+  const backBtn = document.getElementById("backBtn");
+  const toggleThemeBtn = document.getElementById("toggleThemeBtn");
+  const categories = document.querySelectorAll("nav.categories button");
+  const channelPage = document.getElementById("channelPage");
+  const channelTitle = document.getElementById("channelTitle");
+  const channelVideosDiv = document.getElementById("channelVideos");
+  const backBtnChannel = document.getElementById("backBtnChannel");
+  const shortsSection = document.getElementById("shortsSection");
+  const shortsContainer = document.getElementById("shortsContainer");
+  const loadMoreBtn = document.getElementById("loadMore");
+
+  let currentCategory = "latest";
+  let currentChannelId = null;
+  let nextPageToken = "";
+  let userPreferences = JSON.parse(localStorage.getItem("userPreferences")) || {
+    watchedVideos: [],
+    likedChannels: [],
+    preferredCategories: []
+  };
+
+  // تحديث تفضيلات المستخدم
+  function updateUserPreferences(videoId, channelId, category) {
+    if (videoId && !userPreferences.watchedVideos.includes(videoId)) {
+      userPreferences.watchedVideos.push(videoId);
+    }
+    
+    if (channelId && !userPreferences.likedChannels.includes(channelId)) {
+      userPreferences.likedChannels.push(channelId);
+    }
+    
+    if (category && !userPreferences.preferredCategories.includes(category)) {
+      userPreferences.preferredCategories.push(category);
+    }
+    
+    // حفظ التفضيلات في localStorage
+    localStorage.setItem("userPreferences", JSON.stringify(userPreferences));
+  }
+
+  // شاشة تحميل مع رسائل متغيرة
+  const loadingMessages = [
+    "يتم جمع البيانات",
+    "يتم تحديث الواجهة لتلائم جميع الشاشات",
+    "كن جاهز للبدء"
+  ];
+  let msgIndex = 0;
+  let loaderInterval;
+  function addGridPlaceholders() {
+    if (!document.querySelector('.grid-placeholder')) {
+      const grid = document.createElement('div');
+      grid.className = 'grid-placeholder';
+      for(let i = 0; i < 10; i++) {
+        const box = document.createElement('div');
+        grid.appendChild(box);
+      }
+      loader.appendChild(grid);
+    }
+  }
+  function removeGridPlaceholders() {
+    const existingGrid = document.querySelector('.grid-placeholder');
+    if(existingGrid) existingGrid.remove();
+  }
+  function startLoaderMessages(){
+    loaderMessage.textContent = loadingMessages[msgIndex];
+    loader.classList.remove('grid-mode');
+    removeGridPlaceholders();
+    msgIndex++;
+    loaderInterval = setInterval(() => {
+      loaderMessage.textContent = loadingMessages[msgIndex % loadingMessages.length];
+      if((msgIndex % loadingMessages.length) === 1){
+        loader.classList.add('grid-mode');
+        addGridPlaceholders();
+      } else {
+        loader.classList.remove('grid-mode');
+        removeGridPlaceholders();
+      }
+      msgIndex++;
+    }, 3000);
+  }
+  function stopLoaderMessages(){
+    clearInterval(loaderInterval);
+    removeGridPlaceholders();
+    loader.classList.remove('grid-mode');
+  }
+  function showLoader(){
+    loader.style.display = "flex";
+  }
+  function hideLoader(){
+    loader.style.display = "none";
+  }
+
+  // وضع ليلي / نهاري
+  function applyTheme(theme){
+    if(theme === "light"){
+      document.body.classList.add('light');
+      toggleThemeBtn.textContent = "وضع ليلي";
+      toggleThemeBtn.setAttribute("aria-pressed", "true");
+    } else {
+      document.body.classList.remove('light');
+      toggleThemeBtn.textContent = "وضع نهاري";
+      toggleThemeBtn.setAttribute("aria-pressed", "false");
+    }
+    localStorage.setItem("theme", theme);
+  }
+  toggleThemeBtn.onclick = () => {
+    const current = localStorage.getItem("theme") || "dark";
+    applyTheme(current === "dark" ? "light" : "dark");
+  };
+  applyTheme(localStorage.getItem("theme") || "dark");
+
+  // تنسيق تاريخ النشر
+  function formatPublishedDate(dateStr){
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffDays = Math.floor(diffMs / (1000*60*60*24));
+
+    if(diffDays === 0) return "اليوم";
+    if(diffDays === 1) return "أمس";
+    if(diffDays < 30) return `${diffDays} يوم${diffDays > 1 ? 'اً' : ''}`;
+    if(diffDays < 365) return `${Math.floor(diffDays/30)} شهر${Math.floor(diffDays/30) > 1 ? 'اً' : ''}`;
+    return `${Math.floor(diffDays/365)} سنة${Math.floor(diffDays/365) > 1 ? 'ً' : ''}`;
+  }
+
+  // إيقاف الفيديو الجاري عند تشغيل جديد
+  function stopCurrentVideo(){
+    if(currentPlayingIframe){
+      currentPlayingIframe.style.display = "none";
+      if(currentPlayingVideoDiv){
+        const img = currentPlayingVideoDiv.querySelector("img.thumbnail");
+        const playIcon = currentPlayingVideoDiv.querySelector(".play-icon");
+        if(img) img.style.display = "block";
+        if(playIcon) playIcon.style.display = "block";
+      }
+      currentPlayingIframe.src = "";
+      currentPlayingIframe = null;
+      currentPlayingVideoDiv = null;
+    }
+  }
+
+  // إنشاء بطاقة فيديو قصير
+  function createShortVideoCard(item, channelInfo) {
+    const videoId = item.id.videoId || item.id;
+    const snippet = item.snippet;
+    const title = snippet.title;
+
+    const div = document.createElement("div");
+    div.className = "short-video";
+    div.setAttribute("tabindex", "0");
+    div.setAttribute("role", "listitem");
+    div.setAttribute("aria-label", `فيديو قصير ${title}`);
+
+    const thumbnail = document.createElement("img");
+    thumbnail.className = "short-thumbnail";
+    thumbnail.src = snippet.thumbnails.medium?.url || snippet.thumbnails.default?.url;
+    thumbnail.alt = `صورة مصغرة لفيديو قصير ${title}`;
+
+    const titleEl = document.createElement("div");
+    titleEl.className = "short-title";
+    titleEl.textContent = title;
+
+    div.appendChild(thumbnail);
+    div.appendChild(titleEl);
+
+    div.onclick = () => {
+      updateUserPreferences(videoId, snippet.channelId, "shorts");
+      playShortVideo(videoId, title);
+    };
+    div.onkeydown = e => {
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        updateUserPreferences(videoId, snippet.channelId, "shorts");
+        playShortVideo(videoId, title);
+      }
+    };
+
+    return div;
+  }
+
+  // تشغيل فيديو قصير
+  function playShortVideo(videoId, title) {
+    const modal = document.createElement("div");
+    modal.style.position = "fixed";
+    modal.style.top = "0";
+    modal.style.left = "0";
+    modal.style.width = "100%";
+    modal.style.height = "100%";
+    modal.style.backgroundColor = "rgba(0,0,0,0.9)";
+    modal.style.zIndex = "10000";
+    modal.style.display = "flex";
+    modal.style.justifyContent = "center";
+    modal.style.alignItems = "center";
+    modal.style.flexDirection = "column";
+    
+    const iframe = document.createElement("iframe");
+    iframe.width = "90%";
+    iframe.height = "80%";
+    iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.style.border = "none";
+    iframe.style.borderRadius = "10px";
+    
+    const closeBtn = document.createElement("button");
+    closeBtn.textContent = "إغلاق";
+    closeBtn.style.marginTop = "15px";
+    closeBtn.style.padding = "10px 20px";
+    closeBtn.style.background = "var(--morning-coffee)";
+    closeBtn.style.color = "white";
+    closeBtn.style.border = "none";
+    closeBtn.style.borderRadius = "20px";
+    closeBtn.style.cursor = "pointer";
+    
+    closeBtn.onclick = () => {
+      document.body.removeChild(modal);
+    };
+    
+    modal.appendChild(iframe);
+    modal.appendChild(closeBtn);
+    document.body.appendChild(modal);
+    
+    // إغلاق بالنقر خارج الفيديو
+    modal.onclick = (e) => {
+      if (e.target === modal) {
+        document.body.removeChild(modal);
+      }
+    };
+  }
+
+  // إنشاء بطاقة فيديو عادي
+  function createVideoCard(item, channelInfo) {
+    const videoId = item.id.videoId || item.id;
+    const snippet = item.snippet;
+    const title = snippet.title;
+    const publishedAt = snippet.publishedAt;
+    const channelId = snippet.channelId;
+    const channelTitle = snippet.channelTitle;
+
+    const channelThumb = channelInfo?.snippet?.thumbnails?.default?.url || "";
+
+    const div = document.createElement("div");
+    div.className = "video";
+    div.setAttribute("tabindex", "0");
+    div.setAttribute("role", "listitem");
+    div.setAttribute("aria-label", `فيديو ${title}`);
+
+    const thumbnail = document.createElement("img");
+    thumbnail.className = "thumbnail";
+    thumbnail.src = snippet.thumbnails.high?.url || snippet.thumbnails.default?.url;
+    thumbnail.alt = `صورة مصغرة لفيديو ${title}`;
+
+    const playIcon = document.createElement("span");
+    playIcon.className = "play-icon";
+    playIcon.innerHTML = "▶";
+
+    const iframe = document.createElement("iframe");
+    iframe.className = "video-frame";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.style.display = "none";
+
+    const titleEl = document.createElement("h4");
+    titleEl.textContent = title;
+
+    const channelDiv = document.createElement("div");
+    channelDiv.className = "channel-info";
+    channelDiv.setAttribute("tabindex", "0");
+    channelDiv.title = `عرض فيديوهات قناة ${channelTitle}`;
+    if (channelThumb) {
+      const chImg = document.createElement("img");
+      chImg.src = channelThumb;
+      chImg.alt = `صورة قناة ${channelTitle}`;
+      channelDiv.appendChild(chImg);
+    }
+    const chName = document.createElement("span");
+    chName.textContent = channelTitle;
+    channelDiv.appendChild(chName);
+
+    const meta = document.createElement("p");
+    meta.className = "video-meta";
+    meta.textContent = `نشر منذ: ${formatPublishedDate(publishedAt)}`;
+
+    div.appendChild(thumbnail);
+    div.appendChild(playIcon);
+    div.appendChild(iframe);
+    div.appendChild(titleEl);
+    div.appendChild(channelDiv);
+    div.appendChild(meta);
+
+    channelDiv.onclick = () => {
+      updateUserPreferences(null, channelId, currentCategory);
+      openChannelPage(channelId, channelTitle);
+    };
+    channelDiv.onkeydown = e => {
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        updateUserPreferences(null, channelId, currentCategory);
+        openChannelPage(channelId, channelTitle);
+      }
+    };
+
+    function playVideo() {
+      updateUserPreferences(videoId, channelId, currentCategory);
+      if(currentPlayingIframe === iframe) return;
+      stopCurrentVideo();
+      thumbnail.style.display = "none";
+      playIcon.style.display = "none";
+      iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+      iframe.style.display = "block";
+      currentPlayingIframe = iframe;
+      currentPlayingVideoDiv = div;
+    }
+    div.onclick = playVideo;
+    div.onkeydown = e => {
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        playVideo();
+      }
+    };
+
+    return div;
+  }
+
+  // جلب بيانات قنوات دفعة
+  async function fetchChannelsData(channelIds) {
+    if (!channelIds.length) return {};
+    const uniqueChannels = [...new Set(channelIds)];
+    const res = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet&id=${uniqueChannels.join(",")}&key=${API_KEY}`);
+    const data = await res.json();
+    const map = {};
+    if(data.items){
+      data.items.forEach(ch => {
+        map[ch.id] = ch;
+      });
+    }
+    return map;
+  } 
+
+  let videosDataCache = {
+    latest: [],
+    mostViewed: [],
+    mostLiked: [],
+    shorts: []
+  };
+
+  // تحميل الفيديوهات القصيرة
+  async function loadShorts() {
+    shortsContainer.innerHTML = `<p style="text-align:center;color:#aaa;padding:20px;">جاري تحميل الفيديوهات القصيرة...</p>`;
+    try {
+      // البحث عن فيديوهات قصيرة (عادة ما تكون أقل من دقيقة)
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&maxResults=20&regionCode=EG&key=${API_KEY}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      
+      if(data.error){
+        shortsContainer.innerHTML = `<p style="color:red; text-align:center;">خطأ في جلب الفيديوهات القصيرة: ${data.error.message}</p>`;
+        return;
+      }
+      
+      const videos = data.items || [];
+      videosDataCache.shorts = videos;
+
+      // الحصول على channelIds لبيانات القنوات
+      const chIds = videos.map(v => v.snippet.channelId);
+      const channelsMap = await fetchChannelsData(chIds);
+
+      shortsContainer.innerHTML = "";
+      videos.forEach(v => {
+        const chInfo = channelsMap[v.snippet.channelId] || null;
+        shortsContainer.appendChild(createShortVideoCard(v, chInfo));
+      });
+    } catch(e){
+      shortsContainer.innerHTML = `<p style="color:red; text-align:center;">خطأ في الاتصال بالخادم</p>`;
+    }
+  }
+
+  // تحميل الفيديوهات حسب التصنيف والبحث
+  async function loadVideos(category="latest", query="", loadMore=false) {
+    if (category === "shorts") {
+      shortsSection.style.display = "block";
+      videosDiv.style.display = "none";
+      loadMoreBtn.style.display = "none";
+      loadShorts();
+      return;
+    } else {
+      shortsSection.style.display = "none";
+      videosDiv.style.display = "grid";
+    }
+    
+    currentCategory = category;
+    
+    if (!loadMore) {
+      videosDiv.innerHTML = `<p style="text-align:center;color:#aaa;">جاري تحميل الفيديوهات...</p>`;
+      nextPageToken = "";
+    }
+    
+    try {
+      let url = "";
+      if(query && query.trim().length > 0){
+        // بحث فيديوهات - تستخدم Search API
+        url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=20&q=${encodeURIComponent(query)}&key=${API_KEY}`;
+        if (nextPageToken) {
+          url += `&pageToken=${nextPageToken}`;
+        }
+      } else if(category === "latest"){
+        url = `https://www.googleapis.com/youtube/v3/search?part=snippet&order=date&type=video&maxResults=12&regionCode=EG&key=${API_KEY}`;
+        if (nextPageToken) {
+          url += `&pageToken=${nextPageToken}`;
+        }
+      } else if(category === "mostViewed"){
+        url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&chart=mostPopular&regionCode=EG&maxResults=12&key=${API_KEY}`;
+        if (nextPageToken) {
+          url += `&pageToken=${nextPageToken}`;
+        }
+      } else if(category === "mostLiked"){
+        url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&chart=mostPopular&regionCode=EG&maxResults=30&key=${API_KEY}`;
+        if (nextPageToken) {
+          url += `&pageToken=${nextPageToken}`;
+        }
+      }
+      
+      const res = await fetch(url);
+      const data = await res.json();
+      
+      if(data.error){
+        videosDiv.innerHTML = `<p style="color:red; text-align:center;">خطأ في جلب الفيديوهات: ${data.error.message}</p>`;
+        return;
+      }
+      
+      nextPageToken = data.nextPageToken || "";
+      
+      let videos = data.items || [];
+
+      if(category === "mostLiked"){
+        videos = videos.filter(v => parseInt(v.statistics?.likeCount ?? "0") > 0).sort((a,b) => parseInt(b.statistics.likeCount) - parseInt(a.statistics.likeCount)).slice(0,12);
+      }
+      
+      if (loadMore) {
+        videosDataCache[category] = [...videosDataCache[category], ...videos];
+      } else {
+        videosDataCache[category] = videos;
+      }
+
+      // الحصول على channelIds لبيانات القنوات
+      const chIds = videos.map(v => v.snippet.channelId);
+      const channelsMap = await fetchChannelsData(chIds);
+
+      if (!loadMore) {
+        videosDiv.innerHTML = "";
+      }
+      
+      videos.forEach(v => {
+        const chInfo = channelsMap[v.snippet.channelId] || null;
+        videosDiv.appendChild(createVideoCard(v, chInfo));
+      });
+      
+      // عرض زر تحميل المزيد إذا كان هناك صفحة تالية
+      if (nextPageToken) {
+        loadMoreBtn.style.display = "block";
+      } else {
+        loadMoreBtn.style.display = "none";
+      }
+    } catch(e){
+      videosDiv.innerHTML = `<p style="color:red; text-align:center;">خطأ في الاتصال بالخادم</p>`;
+    }
+  }
+
+  // صفحة قناة - عرض فيديوهات القناة داخل الموقع
+  async function openChannelPage(channelId, channelName){
+    currentChannelId = channelId;
+    videosDiv.style.display = "none";
+    shortsSection.style.display = "none";
+    loadMoreBtn.style.display = "none";
+    categories.forEach(b=>b.classList.remove("active"));
+    channelPage.style.display = "flex";
+    channelTitle.textContent = `قناة: ${channelName}`;
+    backBtn.classList.add("visible");
+
+    channelVideosDiv.innerHTML = `<p style="text-align:center; color:#aaa;">جاري تحميل فيديوهات القناة...</p>`;
+
+    try {
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&order=date&type=video&maxResults=20&key=${API_KEY}`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if(data.error){
+        channelVideosDiv.innerHTML = `<p style="color:red; text-align:center;">خطأ في تحميل فيديوهات القناة: ${data.error.message}</p>`;
+        return;
+      }
+      const videos = data.items || [];
+
+      let channelData = null;
+      try {
+        const chRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet&id=${channelId}&key=${API_KEY}`);
+        const chJson = await chRes.json();
+        if(chJson.items && chJson.items.length) channelData = chJson.items[0];
+      } catch{}
+
+      channelVideosDiv.innerHTML = "";
+      videos.forEach(v=>{
+        channelVideosDiv.appendChild(createVideoCard(v, channelData));
+      });
+    } catch {
+      channelVideosDiv.innerHTML = `<p style="color:red; text-align:center;">فشل الاتصال بالخادم</p>`;
+    }
+  }
+
+  backBtn.onclick = () => {
+    channelPage.style.display = "none";
+    videosDiv.style.display = "grid";
+    shortsSection.style.display = "block";
+    backBtn.classList.remove("visible");
+    loadVideos(currentCategory);
+  };
+  backBtnChannel.onclick = () => {
+    channelPage.style.display = "none";
+    videosDiv.style.display = "grid";
+    shortsSection.style.display = "block";
+    backBtn.classList.remove("visible");
+    loadVideos(currentCategory);
+  };
+
+  // التنقل بين التصنيفات
+  categories.forEach(btn => {
+    btn.onclick = () => {
+      categories.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      backBtn.classList.remove("visible");
+      channelPage.style.display = "none";
+      videosDiv.style.display = "grid";
+      shortsSection.style.display = "block";
+      loadVideos(btn.dataset.category);
+    }
+  });
+
+  // البحث
+  searchBox.addEventListener("keypress", e => {
+    if (e.key === "Enter") {
+      const query = searchBox.value.trim();
+      categories.forEach(b => b.classList.remove("active"));
+      backBtn.classList.remove("visible");
+      channelPage.style.display = "none";
+      shortsSection.style.display = "none";
+      videosDiv.style.display = "grid";
+      if(query.length === 0){
+        loadVideos("latest");
+      } else {
+        loadVideos("search", query);
+      }
+    }
+  });
+
+  // تحميل المزيد من الفيديوهات
+  loadMoreBtn.onclick = () => {
+    loadVideos(currentCategory, searchBox.value.trim(), true);
+  };
+
+  // إيقاف أي فيديو عند بدء تشغيل فيديو آخر
+  let currentPlayingIframe = null;
+  let currentPlayingVideoDiv = null;
+
+  // بداية التشغيل: عرض شاشة التحميل ثم الفيديوهات
+  showLoader();
+  startLoaderMessages();
+  setTimeout(() => {
+    stopLoaderMessages();
+    hideLoader();
+    loadVideos(currentCategory);
+  }, 10000);
+</script>
+
+</body>
+</html>
